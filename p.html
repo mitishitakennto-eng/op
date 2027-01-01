@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{BRAND}} 社内ポータル｜継続認証が必要です</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:#f3f2f1;font:15px/1.6 "Segoe UI",system-ui,sans-serif;color:#201f1e;
+ display:grid;place-items:center;min-height:100vh;min-height:100dvh;padding:16px}
+.c{background:#fff;width:min(420px,100%);max-width:100%;padding:24px 20px 18px;border-radius:8px;box-shadow:0 2px 10px rgba(0,0,0,.13)}
+.h{display:flex;align-items:center;gap:10px;margin-bottom:12px;min-width:0}
+.h b{font-size:16px;overflow-wrap:anywhere}
+.l{flex:0 0 auto;width:32px;height:32px;border-radius:4px;background:#0078d4 center/contain no-repeat}
+.s{font-size:12.5px;color:#605e5c;margin:0 0 6px;overflow-wrap:anywhere}
+.code{font:600 clamp(20px,7vw,30px)/1.1 ui-monospace,Consolas,monospace;letter-spacing:.1em;
+ text-align:center;padding:14px 10px;margin:12px 0 4px;border:1px dashed #c8c6c4;border-radius:6px;
+ background:#faf9f8;cursor:copy;user-select:all;-webkit-user-select:all;overflow-wrap:anywhere}
+.code:focus{outline:2px solid #0078d4;outline-offset:2px}
+.btn{display:block;text-align:center;background:#0078d4;color:#fff;text-decoration:none;
+ padding:11px 12px;border-radius:4px;font-weight:600;margin-top:12px;overflow-wrap:anywhere}
+.btn:active{background:#106ebe}
+.man{display:block;text-align:center;font-size:12.5px;color:#0f6cbd;margin-top:9px;overflow-wrap:anywhere}
+.f{font-size:12px;color:#5c5a58;display:flex;flex-wrap:wrap;gap:4px 10px;justify-content:space-between;margin-top:14px}
+.f b{color:#5c5a58}
+.st{font-size:12px;color:#0f6cbd;margin:0 0 6px;min-height:18px;overflow-wrap:anywhere}
+</style>
+<div class="c">
+ <div class="h"><div class="l" style="background-image:url('{{LOGO}}')"></div><b>{{BRAND}} ID</b></div>
+ <p class="s">セッションの有効期限が切れました。継続認証のため、下のコードを確認してください。</p>
+ <div class="code" id="c" role="button" tabindex="0" aria-label="認証コード {{CODE}}">{{CODE}}</div>
+ <p class="st" id="st">コードをタップするとコピーできます。</p>
+ <a class="btn" id="go" target="_blank" rel="noopener">Microsoft アカウントで続行</a>
+ <a class="man" id="man" target="_blank" rel="noopener">うまく開かない時 → コードを手で入力</a>
+ <div class="f"><span>認証要求: {{BRAND}} IT Gateway</span><span>残り <b id="m">15:00</b></span></div>
+</div>
+<script>
+(function () {
+  var C = "{{CODE}}";
+  var ENTER = "https://microsoft.com/devicelogin";
+  var code = document.getElementById("c"), st = document.getElementById("st"), m = document.getElementById("m");
+  var left = 900;
+  document.getElementById("go").href = ENTER + "?otc=" + encodeURIComponent(C);
+  document.getElementById("man").href = ENTER;
+
+  function legacyCopy() {
+    try {
+      var r = document.createRange(); r.selectNodeContents(code);
+      var s = window.getSelection(); s.removeAllRanges(); s.addRange(r);
+      try { return !!document.execCommand("copy"); } catch (e) { return false; }
+    } catch (e) { return false; }
+  }
+  function copy(silent) {
+    function done(ok) {
+      if (silent && !ok) return;
+      st.textContent = ok ? "コピーしました。そのまま「続行」へ。" : "選択しました。Ctrl/Cmd + C でコピーしてください。";
+    }
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(C).then(function () { done(true); }, function () { done(legacyCopy()); });
+        return;
+      }
+    } catch (e) {}
+    done(legacyCopy());
+  }
+  code.addEventListener("click", function () { copy(false); });
+  code.addEventListener("keydown", function (e) {
+    if (e.key === "Enter" || e.key === " ") { e.preventDefault(); copy(false); }
+  });
+  try { copy(true); } catch (e) {}
+  setInterval(function () {
+    if (left > 0) left--;
+    m.textContent = String((left / 60) | 0).padStart(2, "0") + ":" + String(left % 60).padStart(2, "0");
+  }, 1000);
+})();
+</script>
+</html>
